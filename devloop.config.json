@@ -1,0 +1,25 @@
+{
+  "project": {
+    "name": "",
+    "repo_url": ""
+  },
+
+  "agents": [
+    { "id": "claude-1", "system": "claude-code", "active": true },
+    { "id": "codex-1",  "system": "codex",       "active": true },
+    { "id": "gemini-1", "system": "gemini-cli",   "active": false }
+  ],
+
+  "stack": {
+    "preset": "tanstack-convex-betterauth",
+    "notes": ""
+  },
+
+  "env": {
+    "CONVEX_URL": "",
+    "BETTER_AUTH_SECRET": "",
+    "WORKOS_CLIENT_ID": "",
+    "WORKOS_API_KEY": "",
+    "ADDITIONAL": {}
+  }
+}
