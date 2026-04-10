@@ -11,9 +11,11 @@
   ],
 
   "stack": {
-    "preset": "tanstack-convex-betterauth",
+    "preset": "tanstack-convex-noauth",
     "notes": ""
   },
+
+  "loop_version": 1,
 
   "env": {
     "CONVEX_URL": "",

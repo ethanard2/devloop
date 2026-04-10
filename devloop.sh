@@ -18,16 +18,30 @@ err()  { echo -e "${RED}✗ $*${RESET}"; }
 hdr()  { echo -e "\n${BOLD}$*${RESET}"; }
 
 # ─── Args ─────────────────────────────────────
-if [[ $# -lt 2 ]]; then
-  err "Usage: ./devloop.sh <prd-file> <config-file>"
-  exit 1
+CONFIG_FILE="devloop.config.json"
+[[ -f "$CONFIG_FILE" ]] || { err "devloop.config.json not found in current directory"; exit 1; }
+
+# PRD: explicit arg > prd-v*.md in cwd > sole .md in prd/
+if [[ $# -ge 1 ]]; then
+  PRD_FILE="$1"
+else
+  # Try prd-v*.md in cwd (highest version)
+  PRD_FILE=$(ls -1 prd-v*.md 2>/dev/null | sort -V | tail -1)
+  # Fallback: sole .md in prd/
+  if [[ -z "$PRD_FILE" ]] && [[ -d prd ]]; then
+    mapfile -t prd_files < <(ls -1 prd/*.md 2>/dev/null)
+    if [[ ${#prd_files[@]} -eq 1 ]]; then
+      PRD_FILE="${prd_files[0]}"
+    elif [[ ${#prd_files[@]} -gt 1 ]]; then
+      PRD_FILE=$(ls -1 prd/prd-v*.md 2>/dev/null | sort -V | tail -1)
+    fi
+  fi
 fi
 
-PRD_FILE="$1"
-CONFIG_FILE="$2"
-
+[[ -n "$PRD_FILE" ]]    || { err "No PRD found. Place prd-v1.md in cwd or prd/, or pass as argument."; exit 1; }
 [[ -f "$PRD_FILE" ]]    || { err "PRD file not found: $PRD_FILE"; exit 1; }
-[[ -f "$CONFIG_FILE" ]] || { err "Config file not found: $CONFIG_FILE"; exit 1; }
+ok "PRD: $PRD_FILE"
+ok "Config: $CONFIG_FILE"
 command -v jq &>/dev/null || { err "jq is required: brew install jq"; exit 1; }
 
 # ─── Load config ──────────────────────────────
@@ -272,7 +286,7 @@ if [[ "$CONTINUE" == "y" ]]; then
   mv "$TMP" "$CONFIG_FILE"
   ok "loop_version incremented to $NEW_VERSION in $CONFIG_FILE"
   echo ""
-  exec "$0" "$PRD_FILE" "$CONFIG_FILE"
+  exec "$0" "$PRD_FILE"
 else
   echo ""
   ok "Done. Tags created: $(git tag | grep '\-locked' | tr '\n' ' ')"
